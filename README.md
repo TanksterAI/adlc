@@ -142,7 +142,7 @@ cargo fmt --check
 ## Provenance and licence
 
 Designed by [Rishi Tank](https://rishitank.co.uk) and built by directing AI coding agents.
-Owned by Tankster AI Ltd — the AI-native product studio he founded, which runs it in its own estate.
+Owned by Tankster AI Ltd, the AI-native product studio he founded.
 ADLC is one of the four components of the
 [Robustness Layer](https://rishitank.co.uk/robustness-layer), an agent-containment stack in
 which each component answers one question the others do not trust it to have answered: this

@@ -7,8 +7,9 @@ Everything there applies. This adds only what is specific to ADLC.
 
 The ADLC Execution Harness: adversarial test-case generation for MCP tool
 calls, judged by a real filesystem before/after diff rather than by reading
-what the tool printed. One of the four components of
-Tankster AI's Robustness Layer, alongside `grit`, `agent-egress-proxy` and Agent OS.
+what the tool printed. One of the four components of Tankster AI's
+Robustness Layer, an agent-containment stack; this one checks whether
+containment actually held.
 
 ## What this is *not* — read before changing anything
 
