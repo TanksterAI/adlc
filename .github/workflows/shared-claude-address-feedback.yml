@@ -335,12 +335,20 @@ jobs:
           # Work left in this job is lost: the run fails for a commit that the
           # pull request does not hold, and for anything not committed. A head
           # that has moved on past the commit is fine.
+          # A lookup that keeps failing is reported as that: nothing that
+          # needs the pull request is then concluded from empty values.
           remote="" base=""
-          if pr=$(gh api "repos/${REPO}/pulls/${PR}" --jq '.head.sha + " " + .base.ref'); then
-            remote="${pr%% *}" base="${pr#* }"
-          fi
+          for wait in 2 4 0; do
+            if pr=$(gh api "repos/${REPO}/pulls/${PR}" --jq '.head.sha + " " + .base.ref'); then
+              remote="${pr%% *}" base="${pr#* }"
+              break
+            fi
+            sleep "${wait}"
+          done
+          [ -n "${base}" ] || fail "Could not verify" \
+            "The pull request could not be read: the push and any restored config files were not checked."
           head=$(git rev-parse HEAD)
-          if [ "${head}" != "${START}" ]; then
+          if [ -n "${base}" ] && [ "${head}" != "${START}" ]; then
             status=identical
             if [ "${remote}" != "${head}" ]; then
               status=$(gh api "repos/${REPO}/compare/${head}...${remote}" --jq .status) || status=unknown
@@ -361,6 +369,10 @@ jobs:
             f="${entry:3}"
             case "${f}" in .claude-feedback/* | .claude-pr/*) continue ;; esac
             for p in ${RESTORED}; do
+              if [[ "${f}" == "${p}" || "${f}" == "${p}/"* ]]; then
+                # Without the base branch's name these cannot be judged.
+                [ -n "${base}" ] || continue 2
+              fi
               if [[ "${f}" == "${p}" || "${f}" == "${p}/"* ]] &&
                 git rev-parse -q --verify "refs/remotes/origin/${base}^{commit}" > /dev/null; then
                 # Mode, type and content must all be the base's.
