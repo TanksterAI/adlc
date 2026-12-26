@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   pr-policy:
-    uses: TanksterAI/.github/.github/workflows/pr-policy.yml@v1
+    uses: TanksterAI/.github/.github/workflows/pr-policy.yml@66b43f5fbbc9c5f1bb56d568b634e4975fdac83b # v1
     with:
       lane: advisory
       # Public repository: always a GitHub-hosted runner, never CI_RUNNER.
