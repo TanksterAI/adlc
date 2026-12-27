@@ -72,6 +72,9 @@
 # is the one with no iteration cap, per Rishi's explicit choice, so it's the
 # one most able to run up against a shared personal quota on a busy PR day.
 # Watch it first if usage is going to be watched at all.
+#
+# Since then: the job's last step removes the checkout's git data.
+
 name: claude-address-feedback
 
 on:
@@ -430,3 +433,12 @@ jobs:
               fail "Comment failed" "Could not comment on the pull request."
           fi
           exit "${failed}"
+
+      # The last step of the job. The post steps that follow need no repository
+      # here, so none is left for them.
+      - name: Remove the checkout's git data
+        if: always()
+        run: |
+          set -euo pipefail
+          rm -rf -- "${GITHUB_WORKSPACE:?}/.git"
+          rm -f -- "${RUNNER_TEMP:?}"/git-credentials-*.config
